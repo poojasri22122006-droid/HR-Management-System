@@ -1,0 +1,5 @@
+{% load ui %}
+<div class="org-node">
+  <a class="org-card" href="{% url 'employee_detail' node.emp.pk %}"><span class="person-avatar sm">{{ node.emp.first_name|first }}{{ node.emp.last_name|first }}</span><div><strong>{{ node.emp.full_name }}</strong><small class="muted block">{{ node.emp.designation }}</small></div></a>
+  {% if node.children %}<div class="org-children">{% for child in node.children %}{% include "core/_org_node.html" with node=child %}{% endfor %}</div>{% endif %}
+</div>

@@ -1,0 +1,9 @@
+{% extends "core/base.html" %}
+{% block title %}Too many attempts{% endblock %}
+{% block content %}<section class="card form-card"><h1>Too many attempts</h1><p class="muted">Sign-in for this account is paused for 15 minutes. If this was not you, tell your HR administrator.</p><p><a class="text-link" href="{% url 'login' %}">Back to sign in</a></p></section>{% endblock %}
+{% block guest %}
+<main class="auth-form solo"><div class="login-card">
+<div class="brand solo-brand"><span class="brand-mark">P</span><span>people<span class="brand-accent">hub.</span></span></div>
+<h1>Too many attempts</h1><p class="muted">Sign-in for this account is paused for 15 minutes. If this was not you, tell your HR administrator.</p><p><a class="text-link" href="{% url 'login' %}">Back to sign in</a></p>
+</div></main>
+{% endblock %}

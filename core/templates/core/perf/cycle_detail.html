@@ -1,0 +1,14 @@
+{% extends "core/base.html" %}{% load ui %}
+{% block title %}{{ cycle.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><a class="text-link" href="{% url 'cycles' %}">← All cycles</a><h1 class="mt6">{{ cycle.name }}</h1><p>{{ cycle.period_start|date:"d M Y" }} – {{ cycle.period_end|date:"d M Y" }}</p></div><div class="head-actions"><span class="badge {% if cycle.status == 'active' %}approved{% elif cycle.status == 'closed' %}cancelled{% else %}pending{% endif %}">{{ cycle.get_status_display }}</span>
+{% if can_manage %}{% if cycle.status != 'closed' %}<form method="post" action="{% url 'launch_cycle' cycle.pk %}">{% csrf_token %}<button class="button" type="submit">{% icon 'target' 16 %} {% if cycle.status == 'draft' %}Launch cycle{% else %}Open any new reviews{% endif %}</button></form>{% endif %}{% if cycle.status == 'active' %}<form method="post" action="{% url 'close_cycle' cycle.pk %}">{% csrf_token %}<button class="button secondary" type="submit">Close</button></form>{% endif %}{% endif %}</div></div>
+<div class="stat-grid">
+  <div class="stat card"><span class="stat-icon purple">{% icon 'target' 20 %}</span><p>Reviews</p><strong>{{ stats.total }}</strong><small>Self &amp; manager</small></div>
+  <div class="stat card"><span class="stat-icon green">{% icon 'check' 20 %}</span><p>Submitted</p><strong>{{ stats.submitted }}</strong><small>Of {{ stats.total }}</small></div>
+  <div class="stat card"><span class="stat-icon amber">{% icon 'chart' 20 %}</span><p>Average rating</p><strong>{{ stats.avg|floatformat:1|default:"—" }}</strong><small>Out of 5</small></div>
+</div>
+<section class="card table-card"><div class="table-wrap"><table><thead><tr><th>Employee</th><th>Type</th><th>Reviewer</th><th>Rating</th><th>Status</th></tr></thead><tbody>
+{% for r in reviews %}<tr><td><a class="table-name" href="{% url 'review_detail' r.pk %}">{{ r.employee.full_name }}</a></td><td>{{ r.get_kind_display }}</td><td>{{ r.reviewer.full_name|default:"—" }}</td><td>{% if r.overall_rating %}<span class="rating-pill r{{ r.overall_rating }}">{{ r.get_overall_rating_display }}</span>{% else %}—{% endif %}</td><td><span class="badge {% if r.status == 'acknowledged' %}approved{% elif r.status == 'submitted' %}leave{% else %}pending{% endif %}">{{ r.get_status_display }}</span></td></tr>{% empty %}<tr><td colspan="5" class="empty">Launch the cycle to open reviews.</td></tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}

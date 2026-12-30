@@ -1,0 +1,7 @@
+{% extends "core/base.html" %}{% load static %}
+{% block title %}Recovery codes{% endblock %}
+{% block breadcrumb %}Recovery codes{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>Save your recovery codes</h1><p>Each code signs you in once if you lose your phone. They are not shown again.</p></div></div>
+<section class="card form-card"><ul class="codes">{% for code in codes %}<li><code>{{ code }}</code></li>{% endfor %}</ul><div class="form-actions"><a class="button" href="{% url 'dashboard' %}">I have saved them</a></div></section>
+{% endblock %}

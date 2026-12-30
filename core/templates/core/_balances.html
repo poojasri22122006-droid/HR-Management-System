@@ -1,0 +1,4 @@
+<section class="card panel balances"><div class="panel-head"><div><h2>Leave balance {% now "Y" %}</h2></div></div>
+<div class="balance-grid">
+{% for b in balances %}<div class="balance"><small>{{ b.type }}</small><strong>{{ b.available|default:"∞" }}</strong>{% if b.entitled %}<small class="muted">of {{ b.entitled }} days</small><progress class="bar thin" max="{{ b.entitled }}" value="{{ b.available }}"></progress>{% else %}<small class="muted">No limit</small>{% endif %}</div>{% endfor %}
+</div></section>

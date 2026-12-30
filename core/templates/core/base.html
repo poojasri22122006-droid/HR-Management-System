@@ -1,0 +1,97 @@
+{% load static ui %}
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>{% block title %}PeopleHub{% endblock %} · HR</title>
+<link rel="icon" href="{% static 'core/favicon.svg' %}" type="image/svg+xml">
+<script src="{% static 'core/theme.js' %}"></script>
+<link rel="stylesheet" href="{% static 'core/style.css' %}">
+{% block scripts %}{% endblock %}
+</head>
+<body>
+<a class="skip-link" href="#content">Skip to content</a>
+{% if user.is_authenticated %}
+<div class="app">
+  <input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+  <aside class="sidebar">
+    <a href="{% if nav_hr %}{% url 'dashboard' %}{% else %}{% url 'portal' %}{% endif %}" class="brand">
+      <span class="brand-mark">P</span><span class="brand-text">people<span class="brand-accent">hub</span><small>HR SUITE</small></span></a>
+    <nav aria-label="Main navigation">
+      {% if nav_hr %}
+      <span class="nav-label">Workspace</span>
+      <a href="{% url 'dashboard' %}" class="{% if section == 'dashboard' %}active{% endif %}">{% icon 'grid' %}<span>Dashboard</span></a>
+      {% if perms.core.view_employee %}<a href="{% url 'records' 'employees' %}" class="{% if section == 'employees' %}active{% endif %}">{% icon 'users' %}<span>Employees</span></a>{% endif %}
+      {% if perms.core.view_department %}<a href="{% url 'records' 'departments' %}" class="{% if section == 'departments' %}active{% endif %}">{% icon 'building' %}<span>Departments</span></a>{% endif %}
+      {% if perms.core.view_employee %}<a href="{% url 'org_chart' %}" class="{% if section == 'org' %}active{% endif %}">{% icon 'sitemap' %}<span>Org chart</span></a>{% endif %}
+      {% if perms.core.view_attendance %}<a href="{% url 'records' 'attendance' %}" class="{% if section == 'attendance' %}active{% endif %}">{% icon 'clock' %}<span>Attendance</span></a>{% endif %}
+      {% if perms.core.view_leaverequest %}<a href="{% url 'records' 'leaves' %}" class="{% if section == 'leaves' %}active{% endif %}">{% icon 'calendar' %}<span>Leave</span></a>{% endif %}
+      {% if perms.core.view_payroll %}<a href="{% url 'records' 'payroll' %}" class="{% if section == 'payroll' %}active{% endif %}">{% icon 'wallet' %}<span>Payroll</span></a>{% endif %}
+      {% if perms.core.view_payroll %}<a href="{% url 'compliance_register' %}" class="{% if section == 'compliance' %}active{% endif %}">{% icon 'shield' %}<span>Compliance</span></a>{% endif %}
+      {% if perms.core.view_payroll %}<a href="{% url 'filings' %}" class="{% if section == 'filings' %}active{% endif %}">{% icon 'file-text' %}<span>Filings</span></a>{% endif %}
+      {% if perms.core.view_jobposting or perms.core.manage_recruitment %}<a href="{% url 'jobs' %}" class="{% if section == 'jobs' %}active{% endif %}">{% icon 'clipboard' %}<span>Recruiting</span></a>{% endif %}
+      {% if perms.core.view_employeechecklist %}<a href="{% url 'checklists' %}" class="{% if section == 'checklists' %}active{% endif %}">{% icon 'check-square' %}<span>Onboarding</span></a>{% endif %}
+      {% if perms.core.view_employee %}<a href="{% url 'reports' %}" class="{% if section == 'reports' %}active{% endif %}">{% icon 'chart' %}<span>Reports</span></a>{% endif %}
+      {% if perms.core.view_reviewcycle or perms.core.manage_review_cycle %}<a href="{% url 'cycles' %}" class="{% if section == 'performance' %}active{% endif %}">{% icon 'target' %}<span>Performance</span></a>{% endif %}
+      <span class="nav-label">Manage</span>
+      {% if perms.core.view_holiday %}<a href="{% url 'records' 'holidays' %}" class="{% if section == 'holidays' %}active{% endif %}">{% icon 'sun' %}<span>Holidays</span></a>{% endif %}
+      {% if perms.core.view_announcement %}<a href="{% url 'records' 'announcements' %}" class="{% if section == 'announcements' %}active{% endif %}">{% icon 'megaphone' %}<span>Announcements</span></a>{% endif %}
+      {% if perms.core.view_auditlog %}<a href="{% url 'records' 'audit' %}" class="{% if section == 'audit' %}active{% endif %}">{% icon 'list' %}<span>Audit log</span></a>{% endif %}
+      {% if nav_billing %}<a href="{% url 'billing' %}" class="{% if section == 'billing' %}active{% endif %}">{% icon 'wallet' %}<span>Billing</span></a>{% endif %}
+      {% endif %}
+      {% if nav_profile or nav_team %}
+      <span class="nav-label">My work</span>
+      {% if nav_team %}<a href="{% url 'team' %}" class="{% if section == 'team' %}active{% endif %}">{% icon 'users' %}<span>My team</span></a>{% endif %}
+      {% if nav_profile %}<a href="{% url 'portal' %}" class="{% if section == 'portal' %}active{% endif %}">{% icon 'user' %}<span>My profile</span></a>
+      <a href="{% url 'apply_leave' %}" class="{% if section == 'apply_leave' %}active{% endif %}">{% icon 'calendar' %}<span>Request leave</span></a>
+      <a href="{% url 'my_reviews' %}" class="{% if section == 'performance' and not nav_hr %}active{% endif %}">{% icon 'target' %}<span>My reviews</span></a>
+      <a href="{% url 'goals' %}" class="{% if section == 'goals' %}active{% endif %}">{% icon 'flag' %}<span>My goals</span></a>{% endif %}
+      <a href="{% url 'directory' %}" class="{% if section == 'directory' %}active{% endif %}">{% icon 'users' %}<span>Directory</span></a>
+      {% endif %}
+    </nav>
+    <div class="sidebar-foot">
+      <span class="role-chip">{% if user.is_superuser %}System owner{% elif nav_hr %}HR team{% elif nav_team %}Manager{% else %}Employee{% endif %}</span>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <label for="nav-toggle" class="icon-btn nav-burger" aria-label="Menu">{% icon 'menu' %}</label>
+      <form class="topsearch" method="get" action="{% url 'search' %}">
+        {% icon 'search' %}<input name="q" type="search" placeholder="Search employees…" aria-label="Search">
+      </form>
+      <div class="topbar-actions">
+        <button type="button" class="icon-btn" id="theme-btn" aria-label="Toggle theme" data-theme-toggle>{% icon 'moon' %}</button>
+        <details class="menu">
+          <summary class="icon-btn" aria-label="Notifications">{% icon 'bell' %}{% if notif_unread %}<span class="dot">{{ notif_unread }}</span>{% endif %}</summary>
+          <div class="menu-panel">
+            <div class="menu-head"><strong>Notifications</strong>{% if notif_unread %}<form method="post" action="{% url 'notifications_read' %}">{% csrf_token %}<button class="linkish" type="submit">Mark all read</button></form>{% endif %}</div>
+            {% for n in notif_recent %}<a class="menu-item" href="{{ n.url|default:'#' }}"><span>{{ n.text }}</span><small>{{ n.created_at|timesince }} ago</small></a>{% empty %}<p class="menu-empty">You're all caught up.</p>{% endfor %}
+            <a class="menu-foot" href="{% url 'notifications' %}">View all</a>
+          </div>
+        </details>
+        <details class="menu">
+          <summary class="user-chip" aria-label="Account"><span class="avatar">{{ user.username|first|upper }}</span><span class="user-name">{{ user.get_full_name|default:user.username }}</span></summary>
+          <div class="menu-panel right">
+            <div class="menu-head"><strong>{{ user.get_full_name|default:user.username }}</strong></div>
+            <a class="menu-item" href="{% url 'mfa_status' %}">{% icon 'shield' 16 %} Security</a>
+            {% if user.is_staff %}<a class="menu-item" href="{% url 'admin:index' %}">{% icon 'settings' 16 %} Accounts &amp; roles</a>{% endif %}
+            <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="menu-item" type="submit">{% icon 'logout' 16 %} Sign out</button></form>
+          </div>
+        </details>
+      </div>
+    </header>
+    <main class="main-content" id="content">
+      {% for message in messages %}<div role="status" class="notice {{ message.tags }}">{{ message }}</div>{% endfor %}
+      {% block content %}{% endblock %}
+    </main>
+    <footer>PeopleHub HR Suite</footer>
+  </div>
+</div>
+{% else %}
+{% block guest %}{% endblock %}
+{% endif %}
+</body>
+</html>

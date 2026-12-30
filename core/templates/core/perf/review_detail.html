@@ -1,0 +1,21 @@
+{% extends "core/base.html" %}{% load ui %}
+{% block title %}Review · {{ review.employee.full_name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><a class="text-link" href="{% url 'my_reviews' %}">← My reviews</a><h1 class="mt6">{{ review.get_kind_display }}</h1><p>{{ review.employee.full_name }} · {{ review.cycle.name }}</p></div><div class="head-actions">{% if can_edit %}<a class="button" href="{% url 'review_edit' review.pk %}">{% icon 'edit' 16 %} {% if review.status == 'pending' %}Write review{% else %}Edit{% endif %}</a>{% endif %}{% if can_acknowledge %}<form method="post" action="{% url 'acknowledge_review' review.pk %}">{% csrf_token %}<button class="button" type="submit">{% icon 'check' 16 %} Acknowledge</button></form>{% endif %}</div></div>
+
+<div class="grid-2">
+  <section class="card panel">
+    <div class="panel-head"><div><h2>Assessment</h2></div><span class="badge {% if review.status == 'acknowledged' %}approved{% elif review.status == 'submitted' %}leave{% else %}pending{% endif %}">{{ review.get_status_display }}</span></div>
+    <div class="mt6"><small class="muted">Overall rating</small><br>{% if review.overall_rating %}<span class="rating-pill r{{ review.overall_rating }}">{{ review.get_overall_rating_display }}</span>{% else %}<span class="muted">Not yet rated</span>{% endif %}</div>
+    {% if review.strengths %}<div class="review-section"><h3>Strengths</h3><p class="pre">{{ review.strengths }}</p></div>{% endif %}
+    {% if review.improvements %}<div class="review-section"><h3>Areas to improve</h3><p class="pre">{{ review.improvements }}</p></div>{% endif %}
+    {% if review.comments %}<div class="review-section"><h3>Comments</h3><p class="pre">{{ review.comments }}</p></div>{% endif %}
+    {% if review.status == 'pending' and not review.strengths and not review.comments %}<p class="muted mt14">This review hasn't been written yet.</p>{% endif %}
+    {% if review.submitted_at %}<p class="muted mt14"><small>Submitted {{ review.submitted_at|date:"d M Y, H:i" }}{% if review.acknowledged_at %} · acknowledged {{ review.acknowledged_at|date:"d M Y" }}{% endif %}</small></p>{% endif %}
+  </section>
+  <section class="card panel">
+    <div class="panel-head"><div><h2>Goals in context</h2></div></div>
+    {% for g in goals %}<div class="goal-card"><div class="goal-top"><div><h3>{{ g.title }}</h3><small>{{ g.get_status_display }} · {{ g.progress }}%</small></div></div><progress class="bar thin mt6" max="100" value="{{ g.progress }}"></progress></div>{% empty %}<p class="muted">No goals recorded for this employee.</p>{% endfor %}
+  </section>
+</div>
+{% endblock %}

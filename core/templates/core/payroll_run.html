@@ -1,0 +1,7 @@
+{% extends "core/base.html" %}{% load static %}
+{% block title %}Run monthly payroll{% endblock %}
+{% block breadcrumb %}Run monthly payroll{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>Run monthly payroll</h1><p>Create the month’s records, review them, then mark them paid. Paid records are locked.</p></div></div>
+<section class="card form-card"><form method="post">{% csrf_token %}{% include "core/_fields.html" %}<div class="form-actions"><a class="button secondary" href="{% url 'records' 'payroll' %}">Cancel</a><button class="button secondary" type="submit" name="action" value="pay">Mark month as paid</button><button class="button" type="submit" name="action" value="generate">Create records</button></div></form></section>
+{% endblock %}

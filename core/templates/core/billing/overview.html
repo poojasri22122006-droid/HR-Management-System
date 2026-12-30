@@ -1,0 +1,36 @@
+{% extends "core/base.html" %}{% load ui %}
+{% block title %}Billing{% endblock %}
+{% block content %}
+<div class="page-head"><div><p class="eyebrow">Workspace</p><h1>Billing & plan</h1><p>Manage your subscription, seats and invoices.</p></div><div class="head-actions"><a class="button" href="{% url 'billing_plans' %}">{% icon 'target' 16 %} Change plan</a></div></div>
+
+<div class="grid-2">
+  <section class="card panel">
+    <div class="panel-head"><div><h2>Current plan</h2></div><span class="badge {% if sub.status == 'active' %}approved{% elif sub.status == 'canceled' %}cancelled{% else %}pending{% endif %}">{% if sub %}{{ sub.get_status_display }}{% else %}Free{% endif %}</span></div>
+    <p class="plan-name mt6">{{ plan.name }}</p>
+    <p class="muted">{{ plan.blurb }}</p>
+    <p class="plan-price">{% if plan.price %}{{ org.currency }} {{ plan.price|floatformat:0 }}<small>/ month</small>{% else %}Free{% endif %}</p>
+    {% if sub.period_end %}<p class="muted"><small>{% if sub.cancel_at_period_end %}Ends{% else %}Renews{% endif %} on {{ sub.period_end|date:"d M Y" }}</small></p>{% endif %}
+    <div class="row-actions mt14">
+      <a class="button" href="{% url 'billing_plans' %}">Upgrade or change</a>
+      {% if sub and sub.status == 'active' and not sub.cancel_at_period_end %}
+      <form method="post" action="{% url 'billing_cancel' %}">{% csrf_token %}<button class="small-button danger" type="submit">Cancel renewal</button></form>{% endif %}
+    </div>
+  </section>
+
+  <section class="card panel">
+    <div class="panel-head"><div><h2>Seat usage</h2><p>Active employees against your plan limit.</p></div></div>
+    <p class="plan-price">{{ usage.used }}<small>/ {% if usage.unlimited %}∞{% else %}{{ usage.limit }}{% endif %} seats</small></p>
+    {% if not usage.unlimited %}<progress class="bar mt6" max="{{ usage.limit }}" value="{{ usage.used }}"></progress>
+    <p class="muted mt6"><small>{{ usage.remaining }} seat{{ usage.remaining|pluralize }} remaining</small></p>
+    {% if usage.over %}<div class="notice error mt14">You're over your seat limit. Upgrade to keep adding people.</div>{% endif %}
+    {% else %}<p class="muted mt6"><small>Unlimited employees on this plan.</small></p>{% endif %}
+  </section>
+</div>
+
+<section class="card panel mt18">
+  <div class="panel-head"><div><h2>Recent invoices</h2></div><a class="text-link" href="{% url 'billing_invoices' %}">View all</a></div>
+  <div class="table-wrap"><table><thead><tr><th>Invoice</th><th>Plan</th><th>Period</th><th>Amount</th><th>Status</th></tr></thead><tbody>
+  {% for inv in invoices %}<tr><td class="table-name">{{ inv.number }}</td><td>{{ inv.get_plan_display }}</td><td>{{ inv.period_start|date:"d M" }} – {{ inv.period_end|date:"d M Y" }}</td><td>{{ inv.currency }} {{ inv.amount|floatformat:0 }}</td><td><span class="badge {% if inv.status == 'paid' %}approved{% else %}pending{% endif %}">{{ inv.get_status_display }}</span></td></tr>{% empty %}<tr><td colspan="5" class="empty">No invoices yet — you're on the Free plan.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endblock %}

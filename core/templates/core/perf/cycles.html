@@ -1,0 +1,8 @@
+{% extends "core/base.html" %}{% load ui %}
+{% block title %}Performance{% endblock %}
+{% block content %}
+<div class="page-head"><div><p class="eyebrow">Performance</p><h1>Review cycles</h1><p>Create a cycle, launch it to open self and manager reviews, and track completion.</p></div>{% if can_manage %}<div class="head-actions"><a class="button" href="{% url 'cycle_create' %}">{% icon 'plus' 16 %} New cycle</a></div>{% endif %}</div>
+<section class="card table-card"><div class="table-wrap"><table><thead><tr><th>Cycle</th><th>Period</th><th>Progress</th><th>Status</th></tr></thead><tbody>
+{% for c in cycles %}<tr><td><a class="table-name" href="{% url 'cycle_detail' c.pk %}">{{ c.name }}</a></td><td>{{ c.period_start|date:"d M Y" }} – {{ c.period_end|date:"d M Y" }}</td><td>{{ c.done }} / {{ c.total }} done</td><td><span class="badge {% if c.status == 'active' %}approved{% elif c.status == 'closed' %}cancelled{% else %}pending{% endif %}">{{ c.get_status_display }}</span></td></tr>{% empty %}<tr><td colspan="4" class="empty">No review cycles yet.{% if can_manage %} <a class="text-link" href="{% url 'cycle_create' %}">Create one</a>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}

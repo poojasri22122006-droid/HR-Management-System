@@ -1,0 +1,8 @@
+{% extends "core/base.html" %}{% load ui %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Notifications</h1><p>Everything that needs your attention.</p></div></div>
+<section class="card panel">
+{% for n in items %}<a class="person-row" href="{{ n.url|default:'#' }}"><span class="stat-icon icon-chip {% if n.level == 'warning' %}amber{% else %}purple{% endif %}">{% icon 'bell' 16 %}</span><div class="grow"><strong>{{ n.text }}</strong><small class="muted">{{ n.created_at|date:"d M Y, H:i" }}</small></div>{% if not n.read_at %}<span class="badge pending">New</span>{% endif %}</a>{% empty %}<div class="empty">{% icon 'bell' 28 %}<p>No notifications yet.</p></div>{% endfor %}
+</section>
+{% endblock %}

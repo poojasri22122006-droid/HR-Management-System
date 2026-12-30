@@ -1,0 +1,17 @@
+{% extends "core/base.html" %}{% load ui %}
+{% block title %}Onboarding{% endblock %}
+{% block content %}
+<div class="page-head"><div><p class="eyebrow">Lifecycle</p><h1>Onboarding &amp; offboarding</h1><p>Track joining and exit tasks for every employee.</p></div></div>
+{% if can_manage %}<section class="card panel mb18"><div class="panel-head"><div><h2>Assign a checklist</h2><p>Start an onboarding or offboarding workflow</p></div></div>
+<form method="post" action="{% url 'assign_checklist' %}" class="inline-form">{% csrf_token %}
+  <div class="field"><label>Employee</label><select name="employee" required>{% for e in candidates %}<option value="{{ e.pk }}">{{ e.full_name }}</option>{% endfor %}</select></div>
+  <div class="field"><label>Checklist</label><select name="template" required>{% for t in templates %}<option value="{{ t.pk }}">{{ t.name }} ({{ t.get_stage_display }})</option>{% empty %}<option disabled>No templates — add them in admin</option>{% endfor %}</select></div>
+  <button class="button" type="submit">{% icon 'plus' 16 %} Assign</button>
+</form></section>{% endif %}
+<div class="grid-2">
+{% for cl in checklists %}<section class="card panel"><div class="panel-head"><div><h2>{{ cl.employee.full_name }}</h2><p>{{ cl.get_stage_display }} · {{ cl.progress.done }}/{{ cl.progress.total }}</p></div><a class="text-link" href="{% url 'employee_detail' cl.employee.pk %}">Open</a></div>
+<progress class="bar thin mb12" max="100" value="{{ cl.progress.percent }}"></progress>
+{% for item in cl.items.all %}<div class="check-row">{% if can_manage %}<form method="post" action="{% url 'toggle_checklist' item.pk %}">{% csrf_token %}<button class="small-button {% if item.done %}good{% endif %}" type="submit">{% if item.done %}{% icon 'check' 14 %}{% else %}○{% endif %}</button></form>{% else %}<span class="small-button {% if item.done %}good{% endif %}">{% if item.done %}✓{% else %}○{% endif %}</span>{% endif %}<span class="{% if item.done %}done-text{% endif %}">{{ item.text }}</span></div>{% endfor %}
+</section>{% empty %}<div class="empty wide">{% icon 'check-square' 28 %}<p>No checklists assigned yet.</p></div>{% endfor %}
+</div>
+{% endblock %}

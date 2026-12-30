@@ -1,0 +1,7 @@
+{% extends "core/base.html" %}{% load static %}
+{% block title %}Two-step sign-in{% endblock %}
+{% block breadcrumb %}Two-step sign-in{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>Two-step sign-in</h1><p>Enter the 6-digit code from your authenticator app, or a recovery code.</p></div></div>
+<section class="card form-card"><form method="post">{% csrf_token %}{% include "core/_fields.html" %}<div class="form-actions"><button class="button" type="submit">Continue</button></div></form></section>
+{% endblock %}

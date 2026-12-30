@@ -1,0 +1,10 @@
+{% extends "core/base.html" %}{% load ui %}
+{% block title %}Org chart{% endblock %}
+{% block content %}
+<div class="page-head"><div><p class="eyebrow">Structure</p><h1>Organisation chart</h1><p>Reporting lines across the company.</p></div></div>
+<section class="card panel org-tree">
+{% if orphaned %}<div class="notice warning">No top-level manager is set. Assign managers on employee profiles to build the chart.</div>{% endif %}
+{% for node in roots %}{% include "core/_org_node.html" with node=node %}{% endfor %}
+{% if not roots and not orphaned %}<div class="empty">{% icon 'sitemap' 28 %}<p>No active employees yet.</p></div>{% endif %}
+</section>
+{% endblock %}

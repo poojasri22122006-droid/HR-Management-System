@@ -1,0 +1,27 @@
+{% extends "core/base.html" %}{% load ui %}
+{% block title %}Write review{% endblock %}
+{% block content %}
+<div class="page-head"><div><a class="text-link" href="{% url 'review_detail' review.pk %}">← Back</a><h1 class="mt6">{{ review.get_kind_display }}</h1><p>{{ review.employee.full_name }} · {{ review.cycle.name }}</p></div></div>
+
+<div class="grid-2">
+<section class="card form-card">
+{% if form.non_field_errors %}<div class="notice error">{{ form.non_field_errors }}</div>{% endif %}
+<form method="post">{% csrf_token %}
+  <div class="field"><label>Overall rating <span class="required">*</span></label>
+    <div class="rating-scale">
+    {% for value, label in form.overall_rating.field.choices %}{% if value %}<label><input type="radio" name="overall_rating" value="{{ value }}" {% if form.overall_rating.value|stringformat:'s' == value|stringformat:'s' %}checked{% endif %}> {{ label }}</label>{% endif %}{% endfor %}
+    </div>
+    {% for e in form.overall_rating.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
+  </div>
+  <div class="field"><label for="{{ form.strengths.id_for_label }}">Strengths</label>{{ form.strengths }}</div>
+  <div class="field"><label for="{{ form.improvements.id_for_label }}">Areas to improve</label>{{ form.improvements }}</div>
+  <div class="field"><label for="{{ form.comments.id_for_label }}">Comments</label>{{ form.comments }}</div>
+  <div class="form-actions"><a class="button secondary" href="{% url 'review_detail' review.pk %}">Cancel</a><button class="button secondary" type="submit" name="action" value="draft">Save draft</button><button class="button" type="submit" name="action" value="submit">{% icon 'check' 16 %} Submit review</button></div>
+</form>
+</section>
+<section class="card panel">
+  <div class="panel-head"><div><h2>Goals for reference</h2></div></div>
+  {% for g in goals %}<div class="goal-card"><div class="goal-top"><div><h3>{{ g.title }}</h3><small>{{ g.get_status_display }} · {{ g.progress }}%</small></div></div>{% if g.description %}<p class="muted mt6">{{ g.description }}</p>{% endif %}<progress class="bar thin mt6" max="100" value="{{ g.progress }}"></progress></div>{% empty %}<p class="muted">No goals recorded for this employee.</p>{% endfor %}
+</section>
+</div>
+{% endblock %}

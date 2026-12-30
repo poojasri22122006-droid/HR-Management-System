@@ -1,0 +1,15 @@
+{% extends "core/base.html" %}{% load ui %}
+{% block title %}Goals{% endblock %}
+{% block content %}
+<div class="page-head"><div><p class="eyebrow">Performance</p><h1>Goals</h1><p>Track your objectives and progress for the current cycle.</p></div><div class="head-actions"><a class="button" href="{% url 'goal_create' %}">{% icon 'plus' 16 %} Add goal</a></div></div>
+
+<section class="card panel">
+  <div class="panel-head"><div><h2>My goals</h2></div></div>
+  {% for g in mine %}<div class="goal-card"><div class="goal-top"><div><h3>{{ g.title }}</h3><small>{{ g.get_status_display }}{% if g.cycle %} · {{ g.cycle.name }}{% endif %} · weight {{ g.weight }}{% if g.due_on %} · due {{ g.due_on|date:"d M Y" }}{% endif %}</small></div><a class="text-link" href="{% url 'goal_edit' g.pk %}">Update</a></div>{% if g.description %}<p class="muted mt6">{{ g.description }}</p>{% endif %}<progress class="bar thin mt6" max="100" value="{{ g.progress }}"></progress></div>{% empty %}<p class="muted">No goals yet. <a class="text-link" href="{% url 'goal_create' %}">Set your first goal</a>.</p>{% endfor %}
+</section>
+
+{% if is_manager %}<section class="card panel mt18">
+  <div class="panel-head"><div><h2>My team's goals</h2><p>Objectives set by people who report to you.</p></div></div>
+  {% for g in team %}<div class="goal-card"><div class="goal-top"><div><h3>{{ g.title }}</h3><small>{{ g.employee.full_name }} · {{ g.get_status_display }} · {{ g.progress }}%</small></div><a class="text-link" href="{% url 'goal_edit' g.pk %}">Update</a></div><progress class="bar thin mt6" max="100" value="{{ g.progress }}"></progress></div>{% empty %}<p class="muted">Your reports haven't set any goals yet.</p>{% endfor %}
+</section>{% endif %}
+{% endblock %}

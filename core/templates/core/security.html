@@ -1,0 +1,12 @@
+{% extends "core/base.html" %}{% load static %}
+{% block title %}Security{% endblock %}
+{% block breadcrumb %}Security{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>Security</h1><p>Manage how you sign in.</p></div></div>
+<div class="dashboard-grid">
+<section class="card panel"><h2>Password</h2><p class="muted">Use at least 12 characters that you do not use anywhere else.</p><a class="button secondary" href="{% url 'password_change' %}">Change password</a></section>
+<section class="card panel"><h2>Two-step sign-in {% if enabled %}<span class="badge active">On</span>{% else %}<span class="badge pending">Off</span>{% endif %}</h2>
+{% if enabled %}<p class="muted">{% if required %}To move to a new phone, turn it off with a current code, then set it up again.{% endif %}</p>
+<form method="post" action="{% url 'mfa_disable' %}">{% csrf_token %}<div class="field stacked"><label for="code">Current code</label><input id="code" name="code" autocomplete="one-time-code" required></div><button class="button destructive" type="submit">Turn off</button></form>
+{% else %}<p class="muted">Ask for a code from your phone as well as your password.</p><a class="button" href="{% url 'mfa_setup' %}">Set up</a>{% endif %}</section></div>
+{% endblock %}

@@ -1,0 +1,55 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: bandit -q -r core hrms -x core/tests
+      - run: pip-audit -r requirements.txt
+      - run: python manage.py makemigrations --check --dry-run
+      - name: Django production checks
+        run: python manage.py check --deploy --fail-level ERROR
+        env:
+          DJANGO_ENV: production
+          DJANGO_SECRET_KEY: ci-only-value-that-is-long-enough-to-pass-the-length-check-0123456789
+          DJANGO_ALLOWED_HOSTS: ci.example.com
+
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        database: [sqlite, mysql]
+    services:
+      mysql:
+        image: mysql:8.4
+        env: {MYSQL_ROOT_PASSWORD: ci, MYSQL_DATABASE: hrms_db}
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -pci" --health-interval 5s --health-retries 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -r requirements-dev.txt -r requirements-mysql.txt
+      - run: coverage run --source=core,hrms manage.py test --settings=hrms.test_settings
+        env: {DB_ENGINE: "${{ matrix.database }}", DB_PASSWORD: ci}
+      - run: coverage report --omit='*/tests/*,*/migrations/*' --fail-under=90
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t peoplehub .

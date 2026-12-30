@@ -1,0 +1,25 @@
+{% extends "core/base.html" %}{% load ui %}
+{% block title %}Plans & pricing{% endblock %}
+{% block content %}
+<div class="page-head center"><div><p class="eyebrow">Pricing</p><h1>Choose the plan that fits</h1><p>Simple, transparent pricing in INR. Change or cancel anytime.</p></div></div>
+
+<div class="pricing-grid">
+{% for p in plans %}
+  <div class="price-card {% if p.highlighted %}featured{% endif %} {% if p.code == current %}current{% endif %}">
+    {% if p.highlighted %}<span class="price-ribbon">Most popular</span>{% endif %}
+    <h2 class="price-plan">{{ p.name }}</h2>
+    <p class="price-blurb">{{ p.blurb }}</p>
+    <p class="price-amount">{% if p.price %}<span class="cur">{{ org.currency }}</span>{{ p.price|floatformat:0 }}<small>/mo</small>{% else %}Free{% endif %}</p>
+    <ul class="price-features">
+    {% for f in p.features %}<li>{% icon 'check' 15 %}<span>{{ f }}</span></li>{% endfor %}
+    </ul>
+    {% if p.code == current %}
+      <button class="button full" disabled>Current plan</button>
+    {% else %}
+      <form method="post" action="{% url 'billing_checkout' p.code %}">{% csrf_token %}<button class="button full {% if not p.highlighted %}secondary{% endif %}" type="submit">{% if p.price %}Choose {{ p.name }}{% else %}Downgrade to Free{% endif %}</button></form>
+    {% endif %}
+  </div>
+{% endfor %}
+</div>
+<p class="muted center mt18"><small>Payments are processed securely. This demo uses a simulated gateway; connect Razorpay for live billing.</small></p>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "core/base.html" %}{% load ui %}
+{% block title %}{{ app.candidate.full_name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><a class="text-link" href="{% url 'job_detail' app.job.pk %}">← {{ app.job.title }}</a><h1 class="mt6">{{ app.candidate.full_name }}</h1><p>{{ app.candidate.headline|default:app.candidate.get_source_display }} · Applied {{ app.applied_at|date:"d M Y" }}</p></div><div class="head-actions">{% if can_edit and app.is_open %}<a class="button secondary" href="{% url 'schedule_interview' app.pk %}">{% icon 'calendar' 16 %} Schedule interview</a><a class="button" href="{% url 'hire_application' app.pk %}">{% icon 'check' 16 %} Hire</a>{% endif %}</div></div>
+
+<div class="stepper">{% for v, l in stages %}{% if v in pipeline %}<div class="step {% if v == app.stage %}current{% elif app.stage == 'hired' %}done{% endif %}">{{ l }}</div>{% endif %}{% endfor %}</div>
+
+<div class="grid-2 mt18">
+  <section class="card panel">
+    <div class="panel-head"><div><h2>Candidate</h2></div><span class="badge {% if app.stage == 'hired' %}approved{% elif app.stage == 'rejected' or app.stage == 'withdrawn' %}rejected{% else %}leave{% endif %}">{{ app.get_stage_display }}</span></div>
+    <div class="profile-grid"><div><small>Email</small><strong>{{ app.candidate.email }}</strong></div><div><small>Phone</small><strong>{{ app.candidate.phone|default:"—" }}</strong></div><div><small>Source</small><strong>{{ app.candidate.get_source_display }}</strong></div></div>
+    <div class="mt14"><small class="muted">Rating</small><br>
+      {% if can_edit %}<form class="rate-form" method="post" action="{% url 'rate_application' app.pk %}">{% csrf_token %}{% for i in ratings %}<button type="submit" name="rating" value="{{ i }}" class="{% if i <= app.rating %}on{% endif %}" aria-label="{{ i }} stars">★</button>{% endfor %}</form>{% else %}<span class="stars">{% for i in "12345" %}<span class="{% if forloop.counter > app.rating %}off{% endif %}">★</span>{% endfor %}</span>{% endif %}
+    </div>
+    {% if app.candidate.resume %}<p class="mt14"><a class="text-link" href="{{ app.candidate.resume.url }}">{% icon 'file' 14 %} View résumé</a></p>{% endif %}
+    {% if app.hired_employee %}<div class="notice success mt14">Hired as <a class="text-link" href="{% url 'employee_detail' app.hired_employee.pk %}">{{ app.hired_employee.employee_id }}</a>. Onboarding started.</div>{% endif %}
+    {% if can_edit and app.is_open %}
+    <div class="panel-head mt18"><h2>Move stage</h2></div>
+    <div class="row-actions">
+      {% for v, l in stages %}{% if v != app.stage and v != 'hired' %}<form method="post" action="{% url 'move_application' app.pk %}">{% csrf_token %}<input type="hidden" name="stage" value="{{ v }}">{% if v == 'rejected' %}<input type="hidden" name="reason" value="Not a fit"><button class="small-button danger" type="submit">Reject</button>{% elif v == 'withdrawn' %}<button class="small-button" type="submit">Withdraw</button>{% else %}<button class="small-button" type="submit">{{ l }}</button>{% endif %}</form>{% endif %}{% endfor %}
+    </div>{% endif %}
+  </section>
+
+  <section class="card panel">
+    <div class="panel-head"><div><h2>Interviews</h2></div></div>
+    {% for iv in interviews %}<div class="timeline-item"><div class="iv-head"><strong>{{ iv.round_name }}</strong>{% if iv.completed %}<span class="rec-badge rec-{{ iv.recommendation }}">{{ iv.get_recommendation_display }}</span>{% else %}<span class="badge pending">Scheduled</span>{% endif %}</div><small class="muted">{{ iv.get_mode_display }} · {{ iv.scheduled_for|date:"d M Y, H:i" }}{% if iv.interviewer %} · {{ iv.interviewer.get_full_name|default:iv.interviewer.username }}{% endif %}</small>{% if iv.feedback %}<p class="pre mt6">{{ iv.feedback }}</p>{% endif %}{% if not iv.completed %}<p class="mt6"><a class="text-link" href="{% url 'interview_feedback' iv.pk %}">Add feedback →</a></p>{% endif %}</div>{% empty %}<div class="empty">{% icon 'calendar' 24 %}<p>No interviews scheduled.</p></div>{% endfor %}
+  </section>
+</div>
+
+<section class="card panel mt18">
+  <div class="panel-head"><div><h2>Notes</h2></div></div>
+  <form method="post" action="{% url 'add_application_note' app.pk %}" class="mb14">{% csrf_token %}{{ note_form.text }}<div class="form-actions flush"><button class="button" type="submit">Add note</button></div></form>
+  {% for n in notes %}<div class="note"><p>{{ n.text }}</p><small>{{ n.author.get_full_name|default:n.author.username|default:"—" }} · {{ n.created_at|date:"d M Y, H:i" }}</small></div>{% empty %}<p class="muted">No notes yet.</p>{% endfor %}
+</section>
+{% endblock %}

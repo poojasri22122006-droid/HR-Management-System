@@ -1,0 +1,6 @@
+{% extends "core/base.html" %}{% load ui %}
+{% block title %}Announcements{% endblock %}
+{% block content %}
+<div class="page-head"><div><p class="eyebrow">Company</p><h1>Announcements</h1><p>Latest notices for everyone.</p></div>{% if can_post %}<div class="head-actions"><a class="button" href="{% url 'edit_record' 'announcements' %}">{% icon 'plus' 16 %} Post</a></div>{% endif %}</div>
+{% for a in announcements %}<section class="card panel mb14"><div class="panel-head"><div><h2>{{ a.title }}{% if a.pinned %} <span class="badge leave">Pinned</span>{% endif %}</h2><p>{{ a.posted_at|date:"d M Y" }}{% if a.posted_by %} · {{ a.posted_by.get_full_name|default:a.posted_by.username }}{% endif %}</p></div></div><p class="pre">{{ a.body }}</p></section>{% empty %}<div class="card panel empty">{% icon 'megaphone' 28 %}<p>No announcements right now.</p></div>{% endfor %}
+{% endblock %}

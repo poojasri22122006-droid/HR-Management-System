@@ -1,0 +1,11 @@
+{% extends "core/base.html" %}{% load ui %}
+{% block title %}Attendance correction{% endblock %}
+{% block content %}
+<div class="page-head"><div><a class="text-link" href="{{ cancel_url }}">← Back</a><h1 class="mt6">Request attendance correction</h1><p>Ask your manager or HR to add or fix a past day's attendance.</p></div></div>
+<section class="card form-card">
+{% if form.non_field_errors %}<div class="notice error">{{ form.non_field_errors }}</div>{% endif %}
+<form method="post">{% csrf_token %}<div class="form-grid">
+{% for field in form %}<div class="field {% if field.name == 'reason' %}wide{% endif %}"><label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="required">*</span>{% endif %}</label>{{ field }}{% for e in field.errors %}<small class="field-error">{{ e }}</small>{% endfor %}</div>{% endfor %}
+</div><div class="form-actions"><a class="button secondary" href="{{ cancel_url }}">Cancel</a><button class="button" type="submit">Submit request</button></div></form>
+</section>
+{% endblock %}

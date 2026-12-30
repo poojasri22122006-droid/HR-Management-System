@@ -1,0 +1,36 @@
+{% extends "core/base.html" %}{% load ui %}
+{% block title %}Statutory compliance{% endblock %}
+{% block content %}
+<div class="page-head"><div><p class="eyebrow">India payroll</p><h1>Statutory compliance register</h1><p>PF, ESI, professional tax and TDS for {{ month|date:"F Y" }}.</p></div>
+<form class="head-actions" method="get"><input type="month" name="month" value="{{ month|date:'Y-m' }}" aria-label="Month"><button class="button secondary" type="submit">View</button></form></div>
+
+<div class="stat-grid">
+  <div class="card stat"><div class="stat-icon purple">{% icon 'shield' 20 %}</div><p>Provident Fund (total)</p><strong class="money-stat">{{ pf_total|money }}</strong><small>Employee + employer</small></div>
+  <div class="card stat"><div class="stat-icon blue">{% icon 'heart' 20 %}</div><p>ESI (total)</p><strong class="money-stat">{{ totals.esi_ee|default_if_none:0|add:totals.esi_er|default_if_none:0|money }}</strong><small>Employee + employer</small></div>
+  <div class="card stat"><div class="stat-icon amber">{% icon 'map-pin' 20 %}</div><p>Professional tax</p><strong class="money-stat">{{ totals.pt|default_if_none:0|money }}</strong><small>State levy</small></div>
+  <div class="card stat"><div class="stat-icon green">{% icon 'file-text' 20 %}</div><p>TDS (s.192)</p><strong class="money-stat">{{ totals.tds|default_if_none:0|money }}</strong><small>Income tax withheld</small></div>
+</div>
+
+<section class="card table-card">
+<div class="table-wrap"><table>
+<thead><tr><th>Employee</th><th>Regime</th><th class="amount">PF (EE)</th><th class="amount">PF (ER)</th><th class="amount">ESI (EE)</th><th class="amount">ESI (ER)</th><th class="amount">Prof. tax</th><th class="amount">TDS</th></tr></thead>
+<tbody>
+{% for r in rows %}
+<tr>
+  <td class="table-name">{{ r.payroll.employee.full_name }}<small>{{ r.payroll.employee.employee_id }}</small></td>
+  <td><span class="badge {% if r.regime == 'old' %}leave{% else %}active{% endif %}">{{ r.get_regime_display|default:r.regime }}</span></td>
+  <td class="amount">{{ r.pf_employee|money }}</td>
+  <td class="amount">{{ r.pf_employer_epf|add:r.pf_employer_eps|money }}</td>
+  <td class="amount">{% if r.esi_applicable %}{{ r.esi_employee|money }}{% else %}—{% endif %}</td>
+  <td class="amount">{% if r.esi_applicable %}{{ r.esi_employer|money }}{% else %}—{% endif %}</td>
+  <td class="amount">{{ r.professional_tax|money }}</td>
+  <td class="amount">{{ r.tds|money }}</td>
+</tr>
+{% empty %}
+<tr><td colspan="8" class="empty">{% icon 'shield' 22 %}<p>No payroll processed for {{ month|date:"F Y" }} yet.</p></td></tr>
+{% endfor %}
+</tbody>
+</table></div>
+</section>
+<p class="muted mt14"><small>Figures follow FY 2025-26 rules. TDS is an s.192 estimate; reconcile with investment proofs at year end. PF = Provident Fund, ESI = Employees' State Insurance, EE = employee, ER = employer.</small></p>
+{% endblock %}

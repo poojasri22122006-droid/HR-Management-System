@@ -1,0 +1,27 @@
+{% extends "core/base.html" %}{% load static %}
+{% block title %}{{ title|capfirst }}{% endblock %}
+{% block breadcrumb %}{{ title|capfirst }}{% endblock %}
+{% block scripts %}{% if section == 'payroll' %}<script src="{% static 'core/payroll.js' %}" defer></script>{% endif %}{% endblock %}
+{% block content %}
+<div class="page-heading"><div><a class="text-link" href="{{ cancel_url }}">← Back</a><h1>{{ title|capfirst }}</h1><p>Complete the fields below and save your changes.</p></div></div>
+{% if balances %}{% include "core/_balances.html" %}{% endif %}
+<section class="card form-card">
+  {% if form.non_field_errors %}<div class="notice error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+  <form method="post"{% if multipart %} enctype="multipart/form-data"{% endif %}>{% csrf_token %}
+    <div class="form-grid">
+    {% for field in form %}
+    <div class="field {% if field.name == 'reason' or field.name == 'description' %}wide{% endif %}">
+      {% if field.field.widget.input_type == 'checkbox' %}<label class="check-label">{{ field }} {{ field.label }}</label>{% else %}<label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="required">*</span>{% endif %}</label>{{ field }}{% endif %}
+      {% if field.help_text %}<small class="help">{{ field.help_text }}</small>{% endif %}
+      {% for error in field.errors %}<small class="field-error" role="alert">{{ error }}</small>{% endfor %}
+    </div>
+    {% endfor %}
+    </div>
+    {% if section == 'payroll' %}<p class="totals">Net salary: <strong id="net-salary">—</strong></p>{% endif %}
+    <div class="form-actions"><a class="button secondary" href="{{ cancel_url }}">Cancel</a><button class="button" type="submit">Save changes</button></div>
+  </form>
+</section>
+{% if section == 'payroll' %}
+{{ employee_salaries|json_script:"employee-salary-data" }}
+{% endif %}
+{% endblock %}

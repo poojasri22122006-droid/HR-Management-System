@@ -1,0 +1,9 @@
+{% extends "core/base.html" %}{% load ui %}
+{% block title %}Directory{% endblock %}
+{% block content %}
+<div class="page-head"><div><p class="eyebrow">People</p><h1>Company directory</h1><p>Find colleagues across every team.</p></div></div>
+<section class="card"><form class="filters" method="get">{% icon 'search' 16 %}<input name="q" type="search" placeholder="Search by name, role or team…" value="{{ query }}"><span class="record-count">{{ people|length }} people</span></form>
+<div class="panel card-grid">
+{% for p in people %}<a class="card people-card" href="{% url 'employee_detail' p.pk %}"><span class="person-avatar sm">{{ p.first_name|first }}{{ p.last_name|first }}</span><div class="minw0"><strong>{{ p.full_name }}</strong><small class="muted block">{{ p.designation }}</small><small class="muted">{{ p.department.name }}</small></div></a>{% empty %}<div class="empty">{% icon 'users' 28 %}<p>No one matches that search.</p></div>{% endfor %}
+</div></section>
+{% endblock %}

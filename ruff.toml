@@ -1,0 +1,9 @@
+line-length = 135
+extend-exclude = ["core/migrations"]
+[lint]
+select = ["E", "F", "W", "I", "B", "UP", "S"]
+ignore = ["E702", "E701"]
+[lint.per-file-ignores]
+"core/tests/*" = ["S105", "S106"]
+"setup_local.py" = ["E402"]  # Django must be configured before its imports.
+"core/templatetags/ui.py" = ["E501", "S308"]  # Inline SVG icon data; dynamic text is escaped before mark_safe.

@@ -1,0 +1,68 @@
+{% extends "core/base.html" %}{% load ui %}
+{% block title %}Payroll filings{% endblock %}
+{% block content %}
+<div class="page-head"><div><p class="eyebrow">India payroll</p><h1>Filings</h1><p>Monthly statutory challans and annual Form 16 certificates.</p></div>
+<form class="head-actions" method="get"><input type="month" name="month" value="{{ month|date:'Y-m' }}" aria-label="Month"><input type="hidden" name="fy" value="{{ selected_fy }}"><button class="button secondary" type="submit">View</button></form></div>
+
+<section class="section-head"><h2>Challans · {{ month|date:"F Y" }}</h2><a class="button secondary" href="{% url 'challan_pdf' %}?month={{ month|date:'Y-m' }}">{% icon 'download' 16 %}<span>Download challan summary</span></a></section>
+
+<div class="stat-grid">
+  <div class="card stat"><div class="stat-icon purple">{% icon 'shield' 20 %}</div><p>PF challan (EPFO)</p><strong class="money-stat">{{ challans.pf.total|money }}</strong><small>A/c 1 · 10 · 2 · 21</small></div>
+  <div class="card stat"><div class="stat-icon blue">{% icon 'heart' 20 %}</div><p>ESI challan (ESIC)</p><strong class="money-stat">{{ challans.esi.total|money }}</strong><small>Employee + employer</small></div>
+  <div class="card stat"><div class="stat-icon amber">{% icon 'map-pin' 20 %}</div><p>Professional tax</p><strong class="money-stat">{{ challans.pt.total|money }}</strong><small>State remittance</small></div>
+  <div class="card stat"><div class="stat-icon green">{% icon 'file-text' 20 %}</div><p>TDS (ITNS 281)</p><strong class="money-stat">{{ challans.tds.total|money }}</strong><small>Income tax</small></div>
+</div>
+
+<div class="card-grid-2">
+<section class="card table-card">
+<h3 class="card-title">Provident Fund — ECR account heads</h3>
+<div class="table-wrap"><table>
+<tbody>
+<tr><td>A/c 1 — EPF (EE 12% + ER 3.67%)</td><td class="amount">{{ challans.pf.ac1|money }}</td></tr>
+<tr><td>A/c 10 — EPS (8.33%)</td><td class="amount">{{ challans.pf.ac10|money }}</td></tr>
+<tr><td>A/c 2 — Administration (0.5%)</td><td class="amount">{{ challans.pf.ac2|money }}</td></tr>
+<tr><td>A/c 21 — EDLI (0.5%)</td><td class="amount">{{ challans.pf.ac21|money }}</td></tr>
+<tr class="row-total"><td><strong>Total PF challan</strong></td><td class="amount"><strong>{{ challans.pf.total|money }}</strong></td></tr>
+</tbody>
+</table></div>
+</section>
+
+<section class="card table-card">
+<h3 class="card-title">ESI, professional tax & TDS</h3>
+<div class="table-wrap"><table>
+<tbody>
+<tr><td>ESI — employee (0.75%)</td><td class="amount">{{ challans.esi.employee|money }}</td></tr>
+<tr><td>ESI — employer (3.25%)</td><td class="amount">{{ challans.esi.employer|money }}</td></tr>
+{% for state, amt in challans.pt.by_state.items %}
+<tr><td>Professional tax — {{ state }}</td><td class="amount">{{ amt|money }}</td></tr>
+{% empty %}
+<tr><td>Professional tax</td><td class="amount">{{ challans.pt.total|money }}</td></tr>
+{% endfor %}
+<tr class="row-total"><td><strong>TDS (ITNS 281)</strong></td><td class="amount"><strong>{{ challans.tds.total|money }}</strong></td></tr>
+</tbody>
+</table></div>
+</section>
+</div>
+
+<section class="section-head mt24"><h2>Form 16 · FY {{ selected_fy }}-{{ selected_fy|add:1|stringformat:'s'|slice:'2:' }}</h2>
+<form class="head-actions" method="get"><input type="hidden" name="month" value="{{ month|date:'Y-m' }}"><select name="fy" aria-label="Financial year">{% for y, label in financial_years %}<option value="{{ y }}"{% if y == selected_fy %} selected{% endif %}>FY {{ label }}</option>{% endfor %}</select><button class="button secondary" type="submit">Apply</button></form></section>
+
+<section class="card table-card">
+<div class="table-wrap"><table>
+<thead><tr><th>Employee</th><th>PAN</th><th>Regime</th><th class="amount">Form 16</th></tr></thead>
+<tbody>
+{% for e in employees %}
+<tr>
+  <td class="table-name">{{ e.full_name }}<small>{{ e.employee_id }}</small></td>
+  <td>{{ e.payroll_profile.pan|default:"—" }}</td>
+  <td><span class="badge {% if e.payroll_profile.tax_regime == 'old' %}leave{% else %}active{% endif %}">{{ e.payroll_profile.get_tax_regime_display|default:"New" }}</span></td>
+  <td class="amount"><a class="button small secondary" href="{% url 'form16_pdf' e.pk %}?fy={{ selected_fy }}">{% icon 'download' 15 %}<span>Form 16</span></a></td>
+</tr>
+{% empty %}
+<tr><td colspan="4" class="empty">{% icon 'file-text' 22 %}<p>No active employees.</p></td></tr>
+{% endfor %}
+</tbody>
+</table></div>
+</section>
+<p class="muted mt14"><small>Form 16 Part B is computed from the financial year's payslips (Apr–Mar). Part A (quarterly TDS) is summarised; the full challan-wise detail comes from TRACES. TDS is an s.192 estimate to reconcile at year end.</small></p>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "core/base.html" %}{% load ui %}
+{% block title %}Sign in{% endblock %}
+{% block guest %}
+<div class="auth-wrap">
+  <aside class="auth-side">
+    <a href="{% url 'login' %}" class="brand"><span class="brand-mark">P</span><span class="brand-text">people<span class="brand-accent">hub</span><small>HR SUITE</small></span></a>
+    <div>
+      <p class="auth-tagline">The complete platform<br>for your people.</p>
+      <p>Employees, attendance, leave, payroll, onboarding and analytics — secured with role-based access, MFA and a full audit trail.</p>
+      <div class="auth-feature">{% icon 'users' 18 %}<span>Employee records &amp; org chart</span></div>
+      <div class="auth-feature">{% icon 'calendar' 18 %}<span>Leave with balances &amp; approvals</span></div>
+      <div class="auth-feature">{% icon 'wallet' 18 %}<span>Payroll, components &amp; payslips</span></div>
+      <div class="auth-feature">{% icon 'shield' 18 %}<span>MFA, RBAC &amp; audit logging</span></div>
+    </div>
+    <small class="auth-foot">© PeopleHub HR Suite</small>
+  </aside>
+  <main class="auth-main"><div class="login-card">
+    <p class="eyebrow">Welcome back</p>
+    <h1>Sign in to your workspace</h1>
+    <p class="muted">Enter your account details to continue.</p>
+    {% if form.errors %}<div role="alert" class="notice error">Incorrect username or password. Please try again.</div>{% endif %}
+    <form method="post">{% csrf_token %}
+      <label for="{{ form.username.id_for_label }}">Username</label>{{ form.username }}
+      <label for="{{ form.password.id_for_label }}">Password</label>{{ form.password }}
+      <input type="hidden" name="next" value="{{ next }}">
+      <button type="submit" class="button full mt18">Sign in</button>
+    </form>
+    <p class="mt14"><a class="text-link" href="{% url 'password_reset' %}">Forgot your password?</a></p>
+    <p class="login-note">New employee? Use the invitation link from HR to set your password first.</p>
+    <p class="mt14 muted">New company? <a class="text-link" href="{% url 'signup' %}">Create a workspace</a>.</p>
+  </div></main>
+</div>
+{% endblock %}

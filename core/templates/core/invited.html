@@ -1,0 +1,7 @@
+{% extends "core/base.html" %}{% load static %}
+{% block title %}Invitation{% endblock %}
+{% block breadcrumb %}Invitation{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>Invitation created</h1><p>For {{ employee.full_name }} · username {{ employee.user.username|default:employee.email }}</p></div></div>
+<section class="card form-card">{% if link %}<p>Email is not configured, so send this link to the employee yourself. It works once and expires in 24 hours. It is not shown again.</p><p><code class="long">{{ link }}</code></p>{% else %}<p>We emailed {{ employee.email }} a link to choose a password. It expires in 24 hours.</p>{% endif %}<div class="form-actions"><a class="button" href="{% url 'employee_detail' employee.pk %}">Done</a></div></section>
+{% endblock %}

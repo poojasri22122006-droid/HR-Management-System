@@ -1,0 +1,23 @@
+{% extends "core/base.html" %}{% load ui %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<div class="page-head"><div><p class="eyebrow">Analytics</p><h1>Reports &amp; insights</h1><p>Workforce, leave, attendance and payroll trends across the organisation.</p></div></div>
+<div class="stat-grid">
+  <div class="stat card"><span class="stat-icon purple">{% icon 'users' 20 %}</span><p>Active headcount</p><strong>{{ active }}</strong><small>Avg tenure {{ avg_tenure }} yrs</small></div>
+  <div class="stat card"><span class="stat-icon amber">{% icon 'logout' 20 %}</span><p>Exits this year</p><strong>{{ attrition }}</strong><small>Employees who left</small></div>
+  <div class="stat card"><span class="stat-icon blue">{% icon 'calendar' 20 %}</span><p>Pending leave</p><strong>{{ pending_leave }}</strong><small>Awaiting review</small></div>
+  {% if can_salary %}<div class="stat card"><span class="stat-icon green">{% icon 'wallet' 20 %}</span><p>Net payroll (month)</p><strong class="money-stat">{{ payroll_total }}</strong><small>Across all teams</small></div>{% endif %}
+</div>
+<div class="grid-2">
+  <section class="card panel"><div class="panel-head"><div><h2>Headcount trend</h2><p>Active employees, last 6 months</p></div></div>{% line_chart headcount %}</section>
+  <section class="card panel"><div class="panel-head"><div><h2>New joiners</h2><p>Hires per month</p></div></div>{% bar_chart joiners %}</section>
+</div>
+<div class="grid-2 mt18">
+  <section class="card panel"><div class="panel-head"><div><h2>Employees by department</h2></div></div>{% bar_chart by_dept %}</section>
+  <section class="card panel"><div class="panel-head"><div><h2>Leave utilisation</h2><p>Approved days this year by type</p></div></div>{% bar_chart leave_rows unit="d" %}</section>
+</div>
+<div class="grid-2 mt18">
+  <section class="card panel"><div class="panel-head"><div><h2>Attendance mix</h2><p>Last 30 days</p></div></div>{% bar_chart att_rows %}</section>
+  {% if can_salary %}<section class="card panel table-card"><div class="panel-head"><div><h2>Payroll cost by department</h2><p>This month, net</p></div></div><div class="table-wrap"><table><thead><tr><th>Department</th><th class="amount">Net cost</th></tr></thead><tbody>{% for name, amount in payroll_cost %}<tr><td>{{ name }}</td><td class="amount">{{ amount|money }}</td></tr>{% empty %}<tr><td colspan="2" class="empty">No payroll this month.</td></tr>{% endfor %}</tbody></table></div></section>{% endif %}
+</div>
+{% endblock %}

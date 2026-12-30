@@ -1,0 +1,37 @@
+{% extends "core/base.html" %}{% load static ui %}
+{% block title %}Payslip{% endblock %}
+{% block scripts %}<script src="{% static 'core/print.js' %}" defer></script>{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Payslip</h1><p>{{ payroll.month|date:"F Y" }}</p></div><div class="head-actions no-print"><a class="button secondary" href="{% url 'payslip_pdf' payroll.pk %}">{% icon 'download' 16 %} Download PDF</a><button class="button" type="button" id="print">Print</button></div></div>
+<section class="card panel payslip"><div class="profile-hero"><span class="person-avatar">{{ payroll.employee.first_name|first }}{{ payroll.employee.last_name|first }}</span><div class="grow"><h1 class="h-md">{{ employee.full_name }}</h1><p class="muted">{{ employee.employee_id }} · {{ employee.designation }} · {{ employee.department }}</p></div><span class="badge {% if payroll.paid %}paid{% else %}pending{% endif %}">{% if payroll.paid %}Paid {{ payroll.paid_at|date:"d M Y" }}{% else %}Unpaid{% endif %}</span></div>
+<table><thead><tr><th>Earnings</th><th class="amount">Amount</th></tr></thead><tbody>
+<tr><td>Basic salary</td><td class="amount">{{ payroll.basic_salary|money }}</td></tr>
+<tr><td>Allowances</td><td class="amount">{{ payroll.allowances|money }}</td></tr>
+{% for line in lines %}{% if line.kind == 'earning' %}<tr><td>{{ line.name }}</td><td class="amount">{{ line.amount|money }}</td></tr>{% endif %}{% endfor %}
+<tr><td><strong>Gross earnings</strong></td><td class="amount"><strong>{{ earnings|money }}</strong></td></tr>
+</tbody></table>
+<table class="mt16"><thead><tr><th>Deductions</th><th class="amount">Amount</th></tr></thead><tbody>
+{% if payroll.deductions %}<tr><td>Deductions</td><td class="amount">{{ payroll.deductions|money }}</td></tr>{% endif %}
+{% for line in lines %}{% if line.kind == 'deduction' %}<tr><td>{{ line.name }}</td><td class="amount">{{ line.amount|money }}</td></tr>{% endif %}{% endfor %}
+{% if statutory %}
+{% if statutory.pf_employee %}<tr><td>Provident Fund (employee)</td><td class="amount">{{ statutory.pf_employee|money }}</td></tr>{% endif %}
+{% if statutory.esi_applicable %}<tr><td>ESI (employee)</td><td class="amount">{{ statutory.esi_employee|money }}</td></tr>{% endif %}
+{% if statutory.professional_tax %}<tr><td>Professional tax</td><td class="amount">{{ statutory.professional_tax|money }}</td></tr>{% endif %}
+{% if statutory.tds %}<tr><td>TDS (income tax · {{ statutory.get_regime_display|default:statutory.regime }} regime)</td><td class="amount">{{ statutory.tds|money }}</td></tr>{% endif %}
+{% endif %}
+<tr><td><strong>Total deductions</strong></td><td class="amount"><strong>{{ deductions_total|money }}</strong></td></tr>
+</tbody></table>
+<div class="totals net-row"><span>Net pay</span><strong>{{ payroll.net_salary|money }}</strong></div>
+{% if statutory %}
+<table class="mt16"><thead><tr><th>Employer contributions</th><th class="amount">Amount</th></tr></thead><tbody>
+{% if statutory.pf_employer_epf or statutory.pf_employer_eps %}<tr><td>Provident Fund — EPF</td><td class="amount">{{ statutory.pf_employer_epf|money }}</td></tr>
+<tr><td>Pension — EPS</td><td class="amount">{{ statutory.pf_employer_eps|money }}</td></tr>{% endif %}
+{% if statutory.esi_applicable %}<tr><td>ESI (employer)</td><td class="amount">{{ statutory.esi_employer|money }}</td></tr>{% endif %}
+<tr><td><strong>Cost to company (month)</strong></td><td class="amount"><strong>{{ statutory.ctc_month|money }}</strong></td></tr>
+</tbody></table>
+<p class="muted mt14">Statutory figures (PF, ESI, professional tax, TDS) are computed for India per
+FY 2025-26 rules. TDS is an estimate under s.192; reconcile with investment proofs at year end.</p>
+{% else %}
+<p class="muted mt14">This is a system-generated payslip.</p>
+{% endif %}</section>
+{% endblock %}

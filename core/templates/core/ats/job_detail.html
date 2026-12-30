@@ -1,0 +1,14 @@
+{% extends "core/base.html" %}{% load ui %}
+{% block title %}{{ job.title }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><a class="text-link" href="{% url 'jobs' %}">← All jobs</a><h1 class="mt6">{{ job.title }}</h1><p>{{ job.get_employment_type_display }} · {{ job.department.name }}{% if job.location %} · {{ job.location }}{% endif %} · {{ job.hired_count }}/{{ job.openings }} filled</p></div><div class="head-actions"><span class="badge {% if job.status == 'open' %}approved{% elif job.status == 'filled' %}leave{% elif job.status == 'closed' %}cancelled{% else %}pending{% endif %}">{{ job.get_status_display }}</span>{% if can_manage %}<a class="button secondary" href="{% url 'job_edit' job.pk %}">{% icon 'edit' 16 %} Edit</a><a class="button" href="{% url 'add_candidate' job.pk %}">{% icon 'plus' 16 %} Add candidate</a>{% endif %}</div></div>
+{% if job.description %}<section class="card panel mb18"><h2>About the role</h2><p class="pre muted mt6">{{ job.description }}</p>{% if can_manage and job.status != 'closed' %}<form method="post" action="{% url 'job_close' job.pk %}" class="mt14">{% csrf_token %}<button class="small-button danger" type="submit">Close this job</button></form>{% endif %}</section>{% endif %}
+<section class="card panel">
+<div class="panel-head"><div><h2>Candidate pipeline</h2><p>{{ job.applications.count }} candidate{{ job.applications.count|pluralize }}</p></div></div>
+<div class="board">
+{% for col in board %}<div class="board-col"><h3>{{ col.label }}<span class="count">{{ col.apps|length }}</span></h3>
+{% for a in col.apps %}<a class="cand-card" href="{% url 'application_detail' a.pk %}"><strong>{{ a.candidate.full_name }}</strong><small>{{ a.candidate.headline|default:a.candidate.get_source_display }}</small><div class="cand-meta"><span class="stars">{% for i in "12345" %}<span class="{% if forloop.counter > a.rating %}off{% endif %}">★</span>{% endfor %}</span>{% if a.interviews.all %}<small>{% icon 'users' 12 %} {{ a.interviews.all|length }}</small>{% endif %}</div></a>{% empty %}<small class="muted">—</small>{% endfor %}
+</div>{% endfor %}
+</div>
+</section>
+{% endblock %}
